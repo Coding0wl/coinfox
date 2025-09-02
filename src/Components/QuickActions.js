@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import styled from 'styled-components';
 
 const ActionsContainer = styled.div`
@@ -56,13 +57,33 @@ const MenuItem = styled.button`
   }
 `;
 
+const MenuLink = styled(Link)`
+  width: 100%;
+  padding: 12px 16px;
+  background: none;
+  color: white;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid #555;
+  
+  &:hover {
+    background: #505052;
+    color: white;
+    text-decoration: none;
+  }
+`;
+
 const MenuIcon = styled.span`
   font-size: 14px;
   width: 16px;
   text-align: center;
 `;
 
-const QuickActions = ({ coin, onEdit, onRemove, onToggleFavorite, isFavorite, onViewDetails }) => {
+const QuickActions = ({ coin, onEdit, onRemove, onToggleFavorite, isFavorite }) => {
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef(null);
 
@@ -117,10 +138,16 @@ const QuickActions = ({ coin, onEdit, onRemove, onToggleFavorite, isFavorite, on
       
       {isOpen && (
         <ActionsMenu>
-          <MenuItem onClick={() => handleAction(() => onViewDetails(coin))}>
+          <MenuLink 
+            to={`/coin/${coin}`} 
+            onClick={() => {
+              console.log('Navigating to coin:', coin, 'URL:', `/coin/${coin}`);
+              setIsOpen(false);
+            }}
+          >
             <MenuIcon>👁️</MenuIcon>
             View Details
-          </MenuItem>
+          </MenuLink>
           
           <MenuItem onClick={() => handleAction(() => onEdit(coin))}>
             <MenuIcon>✏️</MenuIcon>
