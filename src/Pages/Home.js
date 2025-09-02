@@ -9,6 +9,7 @@ import SearchFilter from '../Components/SearchFilter';
 import CoinList from '../Components/CoinList';
 import CurrencyPref from '../Components/CurrencyPref';
 import AddCoin from '../Components/AddCoin';
+import ChartPortfolioValue from '../Components/ChartPortfolioValue';
 import {translationStrings} from '../Utils/i18n';
 
 
@@ -75,6 +76,13 @@ class Home extends Component {
             currency={this.props.currency}
             exchangeRate={this.props.exchangeRate}
           />
+
+          <ChartPortfolioValue
+            coinz={this.props.coinz}
+            marketData={this.props.marketData}
+            exchangeRate={this.props.exchangeRate}
+            currency={this.props.currency}
+          />
           
           <SearchFilter
             onSearch={this.handleSearch}
@@ -86,6 +94,9 @@ class Home extends Component {
           />
           <div className="toggleView">
             <i onClick={this.toggleView} className={this.state.listView ? "fa fa-lg fa-pie-chart" : "fa fa-lg fa-th-list"} aria-hidden="true"></i>
+            <Link to="/analytics" style={{ marginLeft: '15px', color: '#21ce99' }}>
+              <i className="fa fa-lg fa-bar-chart" aria-hidden="true"></i>
+            </Link>
           </div>
           {!this.state.listView && <Pie
               coinz={this.props.coinz}

@@ -1,6 +1,7 @@
 import React, { Component } from 'react';
 import {Link} from 'react-router-dom';
 import Chart from "../Components/Chart";
+import PriceAlert from "../Components/PriceAlert";
 import { $numberWithCommas, $currencySymbol, returnMultiple } from '../Utils/Helpers';
 import {translationStrings} from '../Utils/i18n';
 
@@ -13,7 +14,12 @@ class Coin extends Component {
 
     // wait for market data before trying to render single coin
     if (!this.props.marketData) {
-      return null;
+      return <div style={{color: 'white', padding: '20px'}}>Loading market data...</div>;
+    }
+
+    // Check if user has any coins
+    if (!this.props.coinz || Object.keys(this.props.coinz).length === 0) {
+      return <div style={{color: 'white', padding: '20px'}}>No coins in portfolio. <a href="/" style={{color: '#21ce99'}}>Go back home</a></div>;
     }
 
     const curSymbol = $currencySymbol(this.props.currency);
@@ -21,14 +27,25 @@ class Coin extends Component {
     const coin = this.props.match.params["0"] || 'X';
     const coinz = Object.keys(this.props.coinz).length > 0 ? this.props.coinz : false;
     const coinInfo = coinz && coin ? coinz[coin] : false;
+
+    // Check if the specific coin exists in user's portfolio
+    if (!coinInfo) {
+      return (
+        <div style={{color: 'white', padding: '20px', textAlign: 'center'}}>
+          <h2>Coin "{coin.toUpperCase()}" not found in your portfolio</h2>
+          <p>This coin is not in your current holdings.</p>
+          <a href="/" style={{color: '#21ce99'}}>← Back to Portfolio</a>
+        </div>
+      );
+    }
     const exchangeRate = this.props.exchangeRate;
     const marketData = this.props.marketData ? this.props.marketData : false;
     const price = marketData[coin] && marketData[coin].ticker
       ? Number(marketData[coin].ticker.price) * exchangeRate
       : 0; //false
 
-    const hodl = coinInfo && Number(coinInfo.hodl);
-    const cost_basis = coinInfo && Number(coinInfo.cost_basis);
+    const hodl = coinInfo && Number(coinInfo.hodl) || 0;
+    const cost_basis = coinInfo && Number(coinInfo.cost_basis) || 0;
     const totalCostBasis = cost_basis * hodl;
     const currentValue = hodl * price;
 
@@ -151,6 +168,12 @@ class Coin extends Component {
           </div>
 
         </div>
+
+        <PriceAlert
+          coinSymbol={coin}
+          currentPrice={price}
+          currency={this.props.currency}
+        />
       </div>
     );
   }

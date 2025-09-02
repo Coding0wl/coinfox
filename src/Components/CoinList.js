@@ -1,5 +1,4 @@
 import React, { Component } from 'react';
-import { Link } from 'react-router-dom';
 import { $numberWithCommas, $currencySymbol } from '../Utils/Helpers';
 import { translationStrings } from '../Utils/i18n';
 import QuickActions from './QuickActions';
@@ -157,8 +156,8 @@ class CoinList extends Component {
   };
 
   handleViewDetails = (coin) => {
-    // Navigate to coin details page
-    window.location.href = `/coin/${coin}`;
+    // Navigate to coin details page using React Router
+    // The Link component will handle this, no need for manual navigation
   };
 
   render() {
@@ -295,7 +294,6 @@ class CoinList extends Component {
                 onRemove={this.handleRemove}
                 onToggleFavorite={() => this.toggleFavorite(coinData.coin)}
                 isFavorite={isFavorite}
-                onViewDetails={this.handleViewDetails}
               />
             </CoinItem>
           );

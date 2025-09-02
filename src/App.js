@@ -14,10 +14,13 @@ import Coin from './Pages/Coin';
 import Pie from './Pages/Pie';
 import Menu from './Pages/Menu';
 import SupportedCoins from './Pages/SupportedCoins';
+import Analytics from './Pages/Analytics';
 
 import './App.css';
 import Blockstack from "./Components/Blockstack";
 import NotificationSystem from "./Components/Notifications";
+import AlertNotification from "./Components/AlertNotification";
+import AlertHelpers from './Utils/alertHelpers';
 
 import { translationStrings } from './Utils/i18n';
 const string = translationStrings();
@@ -75,6 +78,7 @@ class App extends Component {
       blockstack: isUserSignedIn(), //returns true if user is logged in
       gaiaStorage: 'coinfox.json',
       supportedCurrencies: supportedCurrencies,
+      priceMonitoringInterval: null,
     }
   }
 
@@ -296,6 +300,17 @@ class App extends Component {
 
     })
     this.setState({ marketData });
+    
+    // Check price alerts after updating market data
+    this.checkPriceAlerts(marketData);
+  }
+
+  checkPriceAlerts = async (marketData) => {
+    try {
+      await AlertHelpers.checkPriceAlerts(marketData);
+    } catch (error) {
+      console.error('Error checking price alerts:', error);
+    }
   }
 
   readLocalStorage() {
@@ -543,6 +558,7 @@ class App extends Component {
       <BrowserRouter>
         <div>
           <NotificationSystem />
+          <AlertNotification />
           <Switch>
             <Route exact path="/"
               render={
@@ -616,6 +632,19 @@ class App extends Component {
             />
 
             <Route path="/supportedcoins" component={SupportedCoins} />
+
+            <Route path="/analytics"
+              render={
+                (props) => <Analytics {...props}
+                  coinz={this.state.coinz}
+                  marketData={this.state.marketData}
+                  exchangeRate={exchangeRate}
+                  totalPortfolio={totalPortfolio}
+                  currency={this.state.pref && this.state.pref.currency || "USD"}
+                  language={this.state.pref && this.state.pref.language || "EN"}
+                />
+              }
+            />
 
           </Switch>
         </div>
